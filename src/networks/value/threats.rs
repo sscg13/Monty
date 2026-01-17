@@ -42,7 +42,7 @@ pub fn map_features<F: FnMut(usize)>(mut bbs: [u64; 8], stm: usize, mut f: F) {
         for piece in Piece::PAWN..=Piece::KING {
             map_bb(bbs[side] & bbs[piece], |sq| {
                 let threats = match piece {
-                    Piece::PAWN => Attacks::pawn(sq, side),
+                    Piece::PAWN => ValueAttacks::pawn(sq, side),
                     Piece::KNIGHT => Attacks::knight(sq),
                     Piece::BISHOP => Attacks::bishop(sq, occ),
                     Piece::ROOK => Attacks::rook(sq, occ),
@@ -124,12 +124,12 @@ fn map_pawn_threat(src: usize, dest: usize, target: usize, enemy: bool) -> Optio
     if MAP[target] == usize::MAX || (enemy && dest > src && target_is(target, Piece::PAWN)) {
         None
     } else {
-        let up = usize::from(dest > src);
+        let up = dest > src;
         let diff = dest.abs_diff(src);
-        let id = if diff == [9, 7][up] { 0 } else { 1 };
-        let attack = 2 * (src % 8) + id - 1;
+        let id = if up { diff-7 } else { 9-diff };
+        let attack = 3 * (src % 8) + id - 1;
         let threat =
-            ValueOffsets::PAWN + MAP[target] * ValueIndices::PAWN + (src / 8 - 1) * 14 + attack;
+            ValueOffsets::PAWN + MAP[target] * ValueIndices::PAWN + (src / 8 - 1) * 22 + attack;
 
         assert!(threat < ValueOffsets::KNIGHT, "{threat}");
 

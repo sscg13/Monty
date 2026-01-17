@@ -15,7 +15,7 @@ impl ValueOffsets {
 
 pub struct ValueIndices;
 impl ValueIndices {
-    pub const PAWN: usize = 84;
+    pub const PAWN: usize = 132;
     pub const KNIGHT: [usize; 65] =
         init_add_assign!(|sq, 0, 64| ValueAttacks::KNIGHT[sq].count_ones() as usize);
     pub const BISHOP: [usize; 65] =
@@ -30,6 +30,16 @@ impl ValueIndices {
 
 pub struct ValueAttacks;
 impl ValueAttacks {
+    #[inline]
+    pub fn pawn(sq: usize, side: usize) -> u64 {
+        Self::PAWN[side][sq]
+    }
+
+    pub const PAWN: [[u64; 64]; 2] = [
+        init!(|sq, 64| (((1 << sq) & !File::A) << 7) | (((1 << sq) & !File::H) << 9) | ((1 << sq) << 8)),
+        init!(|sq, 64| (((1 << sq) & !File::A) >> 9) | (((1 << sq) & !File::H) >> 7) | ((1 << sq) >> 8)),
+    ];
+
     pub const KNIGHT: [u64; 64] = init!(|sq, 64| {
         let n = 1 << sq;
         let h1 = ((n >> 1) & 0x7f7f_7f7f_7f7f_7f7f) | ((n << 1) & 0xfefe_fefe_fefe_fefe);
